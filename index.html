@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrasaBurger</title>
+
+<style>
+:root{
+  --primary:#ff4d00;
+  --dark:#0f0f0f;
+  --card:#1a1a1a;
+  --text:#fff;
+  --gray:#aaa;
+  --success:#25D366;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI;}
+
+body{background:var(--dark);color:var(--text);}
+
+/* HEADER */
+.header{
+  position:sticky;top:0;
+  background:#000;
+  display:flex;
+  gap:10px;
+  padding:15px;
+  z-index:1000;
+}
+
+.search{
+  flex:1;
+  padding:8px;
+  border-radius:6px;
+  border:none;
+}
+
+.cart-btn{
+  background:var(--primary);
+  padding:8px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+
+/* HERO */
+.hero{
+  height:220px;
+  background:url("https://images.unsplash.com/photo-1550547660-d9450f859349") center/cover;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.6);
+}
+
+.hero h1{
+  position:relative;
+  z-index:1;
+}
+
+/* TITULOS */
+.section-title{
+  padding:20px 20px 0;
+}
+
+/* PRODUTOS */
+.products{
+  padding:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:12px;
+  overflow:hidden;
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-5px);
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  object-position:center;
+}
+
+.card.bebida img{
+  object-position:top;
+}
+
+.card-content{
+  padding:12px;
+}
+
+.price{
+  color:var(--primary);
+}
+
+.add-btn{
+  width:100%;
+  margin-top:10px;
+  padding:8px;
+  background:var(--primary);
+  border:none;
+  color:white;
+  cursor:pointer;
+}
+
+/* OVERLAY */
+.overlay{
+  position:fixed;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,.6);
+  display:none;
+  z-index:998;
+}
+
+.overlay.active{display:block;}
+
+/* CARRINHO */
+.cart{
+  position:fixed;
+  right:0;
+  top:0;
+  width:340px;
+  height:100%;
+  background:#1c1c1c;
+  padding:20px;
+  transform:translateX(100%);
+  transition:.3s;
+  z-index:999;
+  display:flex;
+  flex-direction:column;
+}
+
+.cart.active{transform:translateX(0);}
+
+.cart-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+/* ITENS */
+.cart-items{
+  margin:15px 0;
+  border-top:1px solid #333;
+  border-bottom:1px solid #333;
+  padding:10px 0;
+}
+
+.cart-item{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:10px;
+}
+
+.item-info{flex:1;}
+
+.item-name{font-size:14px;}
+
+.item-price{
+  font-size:12px;
+  color:var(--gray);
+}
+
+/* QTD */
+.qty-control{
+  display:flex;
+  align-items:center;
+  gap:5px;
+}
+
+.qty-control button{
+  background:#333;
+  border:none;
+  color:white;
+  padding:4px 8px;
+  cursor:pointer;
+  border-radius:4px;
+}
+
+/* ENTREGA */
+.delivery{
+  margin:10px 0;
+}
+
+/* RESUMO */
+.summary{
+  margin-top:auto;
+  border-top:1px solid #333;
+  padding-top:10px;
+}
+
+.summary-row{
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+  font-size:14px;
+}
+
+.total{
+  font-size:18px;
+  font-weight:bold;
+  color:var(--primary);
+}
+
+/* BOTÃO */
+.checkout button{
+  width:100%;
+  padding:10px;
+  background:var(--success);
+  border:none;
+  color:white;
+  margin-top:10px;
+}
+
+/* TOAST */
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:var(--primary);
+  padding:10px;
+  border-radius:6px;
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleCart()"></div>
+
+<div class="header">
+  <input class="search" placeholder="Buscar..." oninput="renderAll()">
+  <div class="cart-btn" onclick="toggleCart()">🛒 <span id="count">0</span></div>
+</div>
+
+<div class="hero">
+  <h1>🔥 BrasaBurger</h1>
+</div>
+
+<h2 class="section-title">🔥 Mais pedidos</h2>
+<div class="products" id="top"></div>
+
+<h2 class="section-title">💥 Promoções</h2>
+<div class="products" id="promo"></div>
+
+<h2 class="section-title">🍔 Cardápio</h2>
+<div class="products" id="products"></div>
+
+<div class="cart" id="cart">
+  <div class="cart-header">
+    <h2>Pedido</h2>
+    <span onclick="toggleCart()">✖</span>
+  </div>
+
+  <div class="delivery">
+    <label><input type="radio" name="d" checked onclick="setDelivery('local')"> Comer no local</label><br>
+    <label><input type="radio" name="d" onclick="setDelivery('entrega')"> Entrega</label>
+  </div>
+
+  <div class="cart-items" id="cartItems"></div>
+
+  <div class="summary">
+    <div class="summary-row">
+      <span>Subtotal</span>
+      <span id="subtotal"></span>
+    </div>
+
+    <div class="summary-row">
+      <span>Frete</span>
+      <span id="frete"></span>
+    </div>
+
+    <div class="summary-row total">
+      <span>Total</span>
+      <span id="total"></span>
+    </div>
+
+    <div class="checkout">
+      <button onclick="checkout()">Finalizar no WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Adicionado ao carrinho</div>
+
+<script>
+const state={
+  cart:{},
+  delivery:"local",
+  frete:0,
+  products:[
+    {id:1,name:"Brasa Burger",price:20,type:"lanche",img:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd"},
+    {id:2,name:"Duplo Bacon",price:25,type:"lanche",img:"https://images.unsplash.com/photo-1553979459-d2229ba7433b"},
+    {id:3,name:"Coca-Cola",price:6,type:"bebida",img:"https://www.shutterstock.com/image-photo/water-action-photo-red-black-600nw-2587782717.jpg"},
+    {id:4,name:"Combo Burger",price:30,type:"combo",img:"https://images.unsplash.com/photo-1600891964092-4316c288032e"}
+  ]
+};
+
+/* RENDER */
+function renderAll(){
+  renderList("products", state.products);
+  renderList("top", state.products.slice(0,3));
+  renderPromo();
+}
+
+function renderList(id,list){
+  const el=document.getElementById(id);
+  el.innerHTML="";
+
+  list.forEach(p=>{
+    el.innerHTML+=`
+    <div class="card ${p.type==='bebida'?'bebida':''}">
+      <img src="${p.img}">
+      <div class="card-content">
+        <h3>${p.name}</h3>
+        <p class="price">R$ ${p.price}</p>
+        <button class="add-btn" onclick="add(${p.id})">Adicionar</button>
+      </div>
+    </div>`;
+  });
+}
+
+function renderPromo(){
+  const el=document.getElementById("promo");
+  el.innerHTML="";
+
+  state.products.forEach(p=>{
+    const promo=(p.price*0.8).toFixed(2);
+
+    el.innerHTML+=`
+    <div class="card">
+      <img src="${p.img}">
+      <div class="card-content">
+        <h3>${p.name}</h3>
+        <p><s>R$ ${p.price}</s> <span class="price">R$ ${promo}</span></p>
+        <button class="add-btn" onclick="add(${p.id})">Adicionar</button>
+      </div>
+    </div>`;
+  });
+}
+
+/* CART */
+function add(id){
+  const p=state.products.find(x=>x.id===id);
+  if(!state.cart[id]) state.cart[id]={...p,qty:0};
+  state.cart[id].qty++;
+  updateCart();
+  toast();
+}
+
+function change(id,delta){
+  state.cart[id].qty+=delta;
+  if(state.cart[id].qty<=0) delete state.cart[id];
+  updateCart();
+}
+
+function updateCart(){
+  let subtotal=0,count=0;
+  const el=document.getElementById("cartItems");
+  el.innerHTML="";
+
+  Object.values(state.cart).forEach(p=>{
+    const totalItem=p.price*p.qty;
+    subtotal+=totalItem;
+    count+=p.qty;
+
+    el.innerHTML+=`
+    <div class="cart-item">
+      <div class="item-info">
+        <div class="item-name">${p.name}</div>
+        <div class="item-price">R$ ${totalItem.toFixed(2)}</div>
+      </div>
+
+      <div class="qty-control">
+        <button onclick="change(${p.id},-1)">-</button>
+        <span>${p.qty}</span>
+        <button onclick="change(${p.id},1)">+</button>
+      </div>
+    </div>`;
+  });
+
+  const total=subtotal+state.frete;
+
+  document.getElementById("count").innerText=count;
+  document.getElementById("subtotal").innerText="R$ "+subtotal.toFixed(2);
+  document.getElementById("frete").innerText="R$ "+state.frete.toFixed(2);
+  document.getElementById("total").innerText="R$ "+total.toFixed(2);
+}
+
+function setDelivery(type){
+  state.delivery=type;
+  state.frete = type==="entrega"?8:0;
+  updateCart();
+}
+
+/* UI */
+function toggleCart(){
+  document.getElementById("cart").classList.toggle("active");
+  document.getElementById("overlay").classList.toggle("active");
+}
+
+function toast(){
+  const t=document.getElementById("toast");
+  t.style.display="block";
+  setTimeout(()=>t.style.display="none",1500);
+}
+
+/* CHECKOUT */
+function checkout(){
+  let msg="Pedido:%0A";
+
+  Object.values(state.cart).forEach(p=>{
+    msg+=`${p.name} x${p.qty}%0A`;
+  });
+
+  msg+=`Total: R$ ${document.getElementById("total").innerText}`;
+
+  window.open(`https://wa.me/5599999999999?text=${msg}`);
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
